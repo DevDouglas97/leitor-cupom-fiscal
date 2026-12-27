@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leitor de Cupom Fiscal — v2</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+<header><h1>Leitor de Cupom Fiscal</h1><p class="sub">v2 — QR Code, análise e dispensa virtual</p></header>
+<nav class="tabs">
+  <button data-tab="escanear" class="active">Escanear</button>
+  <button data-tab="historico">Histórico</button>
+  <button data-tab="analise">Análise</button>
+  <button data-tab="dispensa">Dispensa</button>
+</nav>
+<main>
+<section id="tab-escanear" class="tab active">
+  <div class="card">
+    <h2>Conferir o cupom</h2>
+    <p id="aviso" class="aviso hidden"></p>
+    <div class="scanner"><video id="video" playsinline muted></video><div class="guia"></div><p class="dica">Aproxime o QR Code, com boa luz. Papel amassado pode demorar mais.</p></div>
+    <div class="row">
+      <button id="btnCamera">📷 Ligar câmera</button>
+      <button id="btnFoto">🖼️ Tirar foto do QR Code</button>
+      <button id="btnGaleria">📁 Escolher foto da galeria</button>
+      <button id="btnLanterna" class="hidden">🔦 Lanterna</button>
+    </div>
+    <input type="file" id="inputFoto" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="inputGaleria" accept="image/*" class="hidden">
+    <label for="textoChave">Ou cole o link do QR Code / a chave de 44 dígitos</label>
+    <textarea id="textoChave" rows="3" placeholder="https://dfe-portal.svrs.rs.gov.br/Dfe/QrCodeNFce?p=4326... ou 4326... (chave de 44 dígitos)"></textarea>
+    <button id="btnConsultar" class="primary">Consultar chave</button>
+    <p class="hint">Consulta do RS pré-configurada: portal SVRS (QrCodeNFce)</p>
+  </div>
+  <div id="resultado" class="card hidden">
+    <h2>Dados decodificados</h2>
+    <dl id="dados"></dl>
+    <a id="linkSefaz" class="primary link hidden" target="_blank" rel="noopener">Consultar esta nota na SEFAZ-RS</a>
+    <label for="loja">Mercado / loja</label><input id="loja" placeholder="Ex.: Carrefour">
+    <label for="dataCompra">Data da compra</label><input id="dataCompra" type="date">
+    <h3>Itens do cupom</h3>
+    <p class="hint">Marque “Guardar na dispensa” nos produtos que entram no estoque.</p>
+    <p id="semItens">Nenhum item ainda. Adicione os produtos do cupom impresso abaixo.</p>
+    <ul id="listaItens"></ul>
+    <div class="row">
+      <input id="itemNome" placeholder="Produto">
+      <input id="itemQtd" type="number" step="0.001" min="0" value="1" placeholder="Qtd">
+      <input id="itemPreco" type="number" step="0.01" min="0" placeholder="Preço R$">
+      <input id="itemCat" placeholder="Categoria (ex.: Mercearia)">
+      <input id="itemMinimo" type="number" step="1" min="0" value="0" placeholder="Mínimo na dispensa">
+      <label class="check"><input type="checkbox" id="itemGuardar"> Guardar na dispensa</label>
+      <button id="btnAddItem">Adicionar</button>
+    </div>
+    <p>Total: <strong id="totalAtual">R$ 0,00</strong></p>
+    <button id="btnSalvar" class="primary">Salvar cupom</button>
+  </div>
+</section>
+<section id="tab-historico" class="tab"><div class="card"><h2>Histórico</h2><div class="row"><input id="filtroLoja" placeholder="Filtrar por mercado"><input id="filtroMes" type="month"><input id="buscaHistorico" placeholder="Buscar loja ou produto"></div><div id="historico"></div></div></section>
+<section id="tab-analise" class="tab"><div class="card"><h2>Análise</h2><div id="analise"></div></div></section>
+<section id="tab-dispensa" class="tab">
+  <div class="card"><h2>Dispensa virtual</h2><p id="resumoDispensa"></p><div id="dispensa"></div></div>
+  <div class="card"><h2>Lista de compras</h2><p class="hint">Itens automáticos entram quando um produto zera ou fica abaixo do mínimo.</p><div class="row"><input id="novoListaNome" placeholder="Produto"><input id="novoListaQtd" type="number" min="1" value="1"><button id="btnAddLista">Adicionar na mão</button></div><div id="listaCompras"></div></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
